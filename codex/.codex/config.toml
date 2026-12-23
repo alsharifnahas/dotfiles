@@ -1,0 +1,20 @@
+model = "gpt-6-luna"
+model_reasoning_effort = "medium"
+[projects."/Users/anahas/Documents/Projects"]
+trust_level = "trusted"
+
+[projects."/Users/anahas"]
+trust_level = "trusted"
+
+[projects."/Users/anahas/Documents/Projects/career-ops"]
+trust_level = "trusted"
+
+[tui]
+screen_reader_detection_done = true
+vim_mode_default = true
+
+[tui.model_availability_nux]
+"gpt-5.5" = 1
+"gpt-5.6-sol" = 1
+gpt-6-astra = 4
+"gpt-6.1-sol" = 4

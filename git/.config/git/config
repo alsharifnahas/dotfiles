@@ -1,0 +1,11 @@
+[color]
+	ui = auto
+[pull]
+	rebase = false
+[init]
+	defaultBranch = main
+[user]
+	name = alsharif nahas
+	email = alsharifeid@gmail.com
+[safe]
+	directory = /Users/anahas/dyad-apps/*

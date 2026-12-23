@@ -1,0 +1,57 @@
+add_newline = true
+command_timeout = 1000
+
+format = """
+$username$directory$git_branch$git_status$nodejs$package$cmd_duration
+$character"""
+
+[username]
+show_always = true
+style_user = "bold white"
+style_root = "bold red"
+format = "[$user]($style) in "
+
+[directory]
+style = "bold cyan"
+truncation_length = 3
+truncate_to_repo = true
+
+[git_branch]
+symbol = "git:"
+style = "bold purple"
+format = " [$symbol$branch]($style)"
+
+[git_status]
+style = "bold yellow"
+format = " [$all_status$ahead_behind]($style)"
+conflicted = "="
+ahead = "ahead ${count}"
+behind = "behind ${count}"
+diverged = "ahead ${ahead_count} behind ${behind_count}"
+up_to_date = ""
+untracked = "?${count}"
+stashed = "stash "
+modified = "!${count}"
+staged = "+${count}"
+renamed = "renamed "
+deleted = "x${count}"
+
+[nodejs]
+symbol = "node:"
+style = "bold green"
+format = " [$symbol$version]($style)"
+
+[package]
+symbol = "pkg:"
+style = "bold blue"
+format = " [$symbol$version]($style)"
+
+[cmd_duration]
+min_time = 1000
+style = "dimmed white"
+format = " [$duration]($style)"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold yellow)"
