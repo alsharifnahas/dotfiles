@@ -69,6 +69,5 @@ Thumbs.db
 **/.codex/tmp/
 **/.codex/*.sqlite*
 **/.codex/**/logs*
-**/Application Support/iTerm2/
 **/node_modules/
 **/versions/

@@ -2,7 +2,11 @@
 set -euo pipefail
 
 repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+os_id="$(uname -s)"
 packages=(zsh starship git codex)
+if [[ "$os_id" == Darwin ]]; then
+  packages+=(iterm2)
+fi
 dry_run=0
 
 usage() {
@@ -77,7 +81,7 @@ check_conflicts() {
 }
 
 install_dependencies() {
-  local os_id="$(uname -s)" formula package
+  local formula package
   local missing=()
 
   if [[ "$os_id" == Darwin ]]; then

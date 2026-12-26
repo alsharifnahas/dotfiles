@@ -2,8 +2,7 @@
 
 This repository manages selected home-directory configuration with GNU Stow.
 Each top-level directory is a package whose contents mirror paths beneath
-`$HOME`. The repository is local for now; it has no remote and no initial
-commit.
+`$HOME`.
 
 ## Packages
 
@@ -11,6 +10,8 @@ commit.
 dotfiles/
 ├── codex/.codex/config.toml       # selected Codex settings only
 ├── git/.config/git/config         # Git defaults and identity
+├── iterm2/Library/Application Support/iTerm2/
+│   └── DynamicProfiles/dotfiles-profiles.json # macOS profile definitions
 ├── starship/.config/starship.toml # portable prompt theme
 └── zsh/
     ├── .zshenv                    # sets ZDOTDIR and loads XDG environment
@@ -23,6 +24,35 @@ Stow creates symlinks from the matching home paths back into this repository.
 Editing a managed file through its normal path edits the repository source.
 The Zsh package deliberately links individual files, leaving history and
 session data in place.
+
+## iTerm2 on macOS
+
+The `iterm2` package contains one Dynamic Profiles JSON file. GNU Stow links
+it to `~/Library/Application Support/iTerm2/DynamicProfiles/`. The file has
+exactly two profiles: `Default` is the parent with shared fonts, colors,
+left Option Esc+, right Option Normal, keyboard mappings, cursor, and shell
+settings; `Hotkey Window` inherits it using `Dynamic Profile Parent GUID` and
+only overrides its drop-down window appearance and behavior. Its transparency,
+blur, floating, animation, autohide, screen/space, and 80-by-25 dimensions
+match the existing settings. The shared profile key mapping points to the new
+Hotkey Window GUID.
+
+The local iTerm preferences plist remains outside Git. It still contains the
+existing Hotkey Window activation shortcut and the two original saved profiles.
+They have been retained because live loading of the replacements has not yet
+been confirmed; deleting them before that check could interrupt the shortcut.
+After verifying both Dynamic Profiles in iTerm2, remove the redundant saved
+profiles and move the activation fields (`Has Hotkey`, key code, modifier
+flags, and shortcut characters) into the Dynamic `Hotkey Window` profile if
+you want the JSON profile itself to own activation. Until then the local saved
+Hotkey Window retains the working shortcut.
+
+Dynamic Profiles manage profile-level settings. Global iTerm preferences,
+including global key bindings, modifier remapping, and default-profile
+selection, remain in the local preferences plist and are not stowed. The full
+plist, app state, credentials, host-specific paths, and session data are
+excluded from Git. See the [Dynamic Profiles documentation](https://iterm2.com/documentation-dynamic-profiles.html)
+and [profile key settings](https://stage.iterm2.com/documentation-preferences-profiles-keys.html).
 
 ## XDG and local state
 
@@ -56,7 +86,8 @@ conversation history, databases, logs, and runtime files remain in place.
    ```
 
 The installer uses Homebrew for GNU Stow, Starship, zsh-syntax-highlighting,
-and NVM when missing. It never changes the login shell. Existing target files
+and NVM when missing. On macOS it also stows the `iterm2` package. It never
+changes the login shell. Existing target files
 are backed up under `~/.local/state/dotfiles-backups/` and left untouched; the
 installer stops so you can compare and resolve each conflict.
 
@@ -71,7 +102,7 @@ cd ~/dotfiles
 ```
 
 The installer uses apt for GNU Stow, Zsh, and zsh-syntax-highlighting, and
-installs Starship from apt when available. It does not connect to or configure
+installs Starship from apt when available. It does not install or stow iTerm2 configuration on Ubuntu. It does not connect to or configure
 another machine, change the login shell, or install Node versions. Install
 NVM separately under `~/.config/nvm` if you want the same Node workflow. The
 Zsh config selects Apple Silicon, Intel Homebrew, or Linuxbrew paths when
