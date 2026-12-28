@@ -49,22 +49,24 @@ ZSH_COMPDUMP="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
 compinit -C -d "$ZSH_COMPDUMP"
 
 # Load NVM on first Node/NVM command instead of selecting a version at startup.
-_load_nvm() {
-  unfunction nvm node npm npx corepack pnpm yarn 2>/dev/null
-  if [[ -s "$NVM_DIR/nvm.sh" ]]; then
-    . "$NVM_DIR/nvm.sh"
-  else
-    print -u2 -- "nvm not found at $NVM_DIR/nvm.sh"
-    return 1
-  fi
-}
-nvm() { _load_nvm && nvm "$@" }
-node() { _load_nvm && command node "$@" }
-npm() { _load_nvm && command npm "$@" }
-npx() { _load_nvm && command npx "$@" }
-corepack() { _load_nvm && command corepack "$@" }
-pnpm() { _load_nvm && command pnpm "$@" }
-yarn() { _load_nvm && command yarn "$@" }
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+  _load_nvm() {
+    unfunction nvm node npm npx corepack pnpm yarn 2>/dev/null
+    if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+      . "$NVM_DIR/nvm.sh"
+    else
+      print -u2 -- "nvm not found at $NVM_DIR/nvm.sh"
+      return 1
+    fi
+  }
+  nvm() { _load_nvm && nvm "$@" }
+  node() { _load_nvm && command node "$@" }
+  npm() { _load_nvm && command npm "$@" }
+  npx() { _load_nvm && command npx "$@" }
+  corepack() { _load_nvm && command corepack "$@" }
+  pnpm() { _load_nvm && command pnpm "$@" }
+  yarn() { _load_nvm && command yarn "$@" }
+fi
 
 if (( $+commands[starship] )); then
   eval "$(starship init zsh)"
