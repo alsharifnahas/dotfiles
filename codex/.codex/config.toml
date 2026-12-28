@@ -13,6 +13,9 @@ trust_level = "trusted"
 screen_reader_detection_done = true
 vim_mode_default = true
 
+[tui.keymap.global]
+leader = "alt-space"
+
 [tui.model_availability_nux]
 "gpt-5.5" = 1
 "gpt-5.6-sol" = 1
