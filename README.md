@@ -13,6 +13,7 @@ dotfiles/
 ├── iterm2/Library/Application Support/iTerm2/
 │   └── DynamicProfiles/dotfiles-profiles.json # macOS profile definitions
 ├── starship/.config/starship.toml # portable prompt theme
+├── tmux/.config/tmux/tmux.conf   # shared pane navigation and copy mode
 └── zsh/
     ├── .zshenv                    # sets ZDOTDIR and loads XDG environment
     └── .config/zsh/
@@ -85,7 +86,7 @@ conversation history, databases, logs, and runtime files remain in place.
    ./install.sh
    ```
 
-The installer uses Homebrew for GNU Stow, Starship, zsh-syntax-highlighting,
+The installer uses Homebrew for GNU Stow, tmux, Starship, zsh-syntax-highlighting,
 and NVM when missing. On macOS it also stows the `iterm2` package. It never
 changes the login shell. Existing target files
 are backed up under `~/.local/state/dotfiles-backups/` and left untouched; the
@@ -101,7 +102,7 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-The installer uses apt for GNU Stow, Zsh, and zsh-syntax-highlighting, and
+The installer uses apt for GNU Stow, tmux, Zsh, and zsh-syntax-highlighting, and
 installs Starship from apt when available. It does not install or stow iTerm2 configuration on Ubuntu. It does not connect to or configure
 another machine, change the login shell, or install Node versions. Install
 NVM separately under `~/.config/nvm` if you want the same Node workflow. The
@@ -113,16 +114,43 @@ entry on another machine and update or remove it if it is not applicable.
 Codex project trust paths in the selected config are also machine-specific;
 review them before using this package on Ubuntu.
 
+## Terminal navigation
+
+On macOS and Ubuntu, use Alt (Option configured as Meta on macOS) with
+lowercase letters. In Codex, press and release Alt+Space before the next key.
+
+| Scope | Keys | Action |
+| --- | --- | --- |
+| tmux | Alt+h / j / k / l | Focus left / down / up / right without a prefix |
+| tmux | Ctrl+b then h / j / k / l | Same directions with the existing prefix |
+| Codex | Alt+Space then Space or a | Open or focus Command Center |
+| Codex | Alt+Space then o | Hide all sidebars and return to the conversation |
+| Codex | Alt+Space then l or t | Open the sidebar chooser |
+| Codex | Alt+Space then s | Restore, focus or hide sidebar content |
+| Codex | Ctrl+/ | Switch between a side conversation and its parent |
+| Codex | Alt+Space then ← / → | Focus the pane to the left / right |
+| Codex | Alt+Space then k / j | Move up / down in the sidebar |
+| Codex | Alt+Space then c | Focus the main composer |
+
+Codex 0.180.0 keeps Command Center open on a second press. Use the right
+arrow for pane focus because leader + l now opens the sidebar chooser.
+Send a message in the main chat before starting a side chat.
+The leader menu shows actions available in the current context.
+
+Restart Codex after updating. New tmux servers read the file automatically.
+To update a running server, run `tmux source-file ~/.config/tmux/tmux.conf`.
+Check for an older `~/.tmux.conf` if the shared settings do not load.
+
 ## Manage packages
 
 From `~/dotfiles`:
 
 ```sh
 # Preview all package links
-stow --no-folding --simulate --verbose -t "$HOME" zsh starship git codex
+stow --no-folding --simulate --verbose -t "$HOME" zsh starship git codex tmux
 
 # Add or update links
-stow --no-folding -t "$HOME" zsh starship git codex
+stow --no-folding -t "$HOME" zsh starship git codex tmux
 
 # Remove links for one package
 stow --no-folding -D -t "$HOME" zsh
@@ -147,7 +175,7 @@ to their original paths. For example:
 
 ```sh
 cd ~/dotfiles
-stow --no-folding -D -t "$HOME" zsh starship git codex
+stow --no-folding -D -t "$HOME" zsh starship git codex tmux
 cp -p ~/.local/state/dotfiles-backups/2026-12-18-1159/home-zshenv ~/.zshenv
 cp -p ~/.local/state/dotfiles-backups/2026-12-18-1159/zsh-zshenv ~/.config/zsh/.zshenv
 cp -p ~/.local/state/dotfiles-backups/2026-12-18-1159/zsh-zshrc ~/.config/zsh/.zshrc

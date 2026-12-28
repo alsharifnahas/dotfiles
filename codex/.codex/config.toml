@@ -15,6 +15,9 @@ vim_mode_default = true
 
 [tui.keymap.global]
 leader = "alt-space"
+open_agents = ["leader space", "leader a"]
+focus_sidebar_tabs = ["leader l", "leader t"]
+focus_pane_right = "leader right"
 
 [tui.model_availability_nux]
 "gpt-5.5" = 1

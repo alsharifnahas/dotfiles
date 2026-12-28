@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 os_id="$(uname -s)"
-packages=(zsh starship git codex)
+packages=(zsh starship git codex tmux)
 if [[ "$os_id" == Darwin ]]; then
   packages+=(iterm2)
 fi
@@ -86,7 +86,7 @@ install_dependencies() {
 
   if [[ "$os_id" == Darwin ]]; then
     command -v brew >/dev/null 2>&1 || fail "Homebrew is required on macOS; install it, then rerun this script."
-    for formula in stow starship zsh-syntax-highlighting nvm; do
+    for formula in stow tmux starship zsh-syntax-highlighting nvm; do
       brew list --versions "$formula" >/dev/null 2>&1 || missing+=("$formula")
     done
     if ((${#missing[@]})); then
@@ -101,7 +101,7 @@ install_dependencies() {
     # shellcheck disable=SC1091
     source /etc/os-release
     [[ "${ID:-}" == ubuntu ]] || fail "Only Ubuntu is supported by this installer on Linux."
-    for package in stow zsh zsh-syntax-highlighting; do
+    for package in stow tmux zsh zsh-syntax-highlighting; do
       dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'install ok installed' || missing+=("$package")
     done
     if ! command -v starship >/dev/null 2>&1; then
