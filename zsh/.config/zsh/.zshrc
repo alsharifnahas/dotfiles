@@ -44,6 +44,8 @@ bindkey -M vicmd 'j' down-line-or-history
 bindkey -M vicmd 'k' up-line-or-history
 
 # Initialize completion with its cache under XDG cache.
+zsh_site_functions="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions"
+[[ -d "$zsh_site_functions" ]] && fpath=("$zsh_site_functions" $fpath)
 autoload -Uz compinit
 ZSH_COMPDUMP="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
 compinit -C -d "$ZSH_COMPDUMP"

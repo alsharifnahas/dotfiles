@@ -9,6 +9,7 @@ Each top-level directory is a package whose contents mirror paths beneath
 ```text
 dotfiles/
 ├── codex/.codex/config.toml       # selected Codex settings only
+├── drift/.config/drift/config.toml # shared Drift diff viewer settings
 ├── git/.config/git/config         # Git defaults and identity
 ├── iterm2/Library/Application Support/iTerm2/
 │   └── DynamicProfiles/dotfiles-profiles.json # macOS profile definitions
@@ -86,9 +87,10 @@ conversation history, databases, logs, and runtime files remain in place.
    ./install.sh
    ```
 
-The installer uses Homebrew for GNU Stow, tmux, Starship, zsh-syntax-highlighting,
-and NVM when missing. On macOS it also stows the `iterm2` package. It never
-changes the login shell. Existing target files
+The installer uses Homebrew for GNU Stow, tmux, Drift, Starship,
+zsh-syntax-highlighting, and NVM when missing. Drift uses the official
+`aymanbagabas/tap/drift` formula. On macOS the installer also stows `iterm2`.
+It never changes the login shell. Existing target files
 are backed up under `~/.local/state/dotfiles-backups/` and left untouched; the
 installer stops so you can compare and resolve each conflict.
 
@@ -102,9 +104,13 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-The installer uses apt for GNU Stow, tmux, Zsh, and zsh-syntax-highlighting, and
-installs Starship from apt when available. It does not install or stow iTerm2 configuration on Ubuntu. It does not connect to or configure
-another machine, change the login shell, or install Node versions. Install
+The installer uses apt for GNU Stow, tmux, Zsh, zsh-syntax-highlighting, and
+Cargo when needed, using Ubuntu's normal signed package sources. It installs
+Drift from the official `drift-diff` Cargo package under `~/.local/bin`; this
+avoids the Drift project's apt example, which marks its repository trusted
+without signature verification. Starship is installed from apt when available.
+Ubuntu does not install or stow iTerm2 configuration. The installer does not
+connect to or configure another machine, change the login shell, or install Node versions. Install
 NVM separately under `~/.config/nvm` if you want the same Node workflow. The
 Zsh config selects Apple Silicon, Intel Homebrew, or Linuxbrew paths when
 present, and skips Starship initialization if the command is unavailable.
@@ -141,16 +147,64 @@ Restart Codex after updating. New tmux servers read the file automatically.
 To update a running server, run `tmux source-file ~/.config/tmux/tmux.conf`.
 Check for an older `~/.tmux.conf` if the shared settings do not load.
 
+## Drift diff viewer
+
+Drift is installed by `install.sh` and deployed as the `drift` Stow package on
+both macOS and Ubuntu. Its shared config enables One Dark, syntax and
+word-level diff highlighting, line numbers, wrapping, and a persistent file
+sidebar. Those options use Drift's documented TOML keys. Vim-style navigation
+and mouse controls are built in, so the config does not add unsupported
+keyboard or mouse options. Drift copies selections through OSC 52, including
+over SSH; the existing tmux config already enables external clipboard support
+and xterm clipboard features. No Git pager or Codex diff-viewer setting is
+changed.
+
+The installer generates Drift's Zsh completion under
+`~/.local/share/zsh/site-functions/`; the Zsh config adds that XDG directory
+before `compinit`.
+
+Useful Drift keys:
+
+| Key | Action |
+| --- | --- |
+| `j` / `k` | Move through the diff |
+| `h` / `l` | Scroll horizontally |
+| `[` / `]` | Previous / next file |
+| `{` / `}` | Previous / next hunk |
+| `w` | Toggle wrapping |
+| `B` | Toggle file sidebar |
+| `F` | Toggle live watch mode |
+| `a` | Toggle untracked files |
+| `q` | Quit |
+
+To follow tracked and untracked changes in a repository:
+
+```sh
+drift -w -A
+```
+
+For a side-by-side Codex workflow, start in the repository and split tmux:
+
+```sh
+tmux split-window -h 'drift -w -A'
+```
+
+Run Codex in the other pane. Drift refreshes as files or the Git index change;
+tmux's existing Alt+h/j/k/l bindings switch panes, and Codex keeps its native
+Alt+Space leader. On Ubuntu, pull the updated dotfiles, run
+`./install.sh --dry-run`, then `./install.sh` to install Drift and Stow its
+config.
+
 ## Manage packages
 
 From `~/dotfiles`:
 
 ```sh
 # Preview all package links
-stow --no-folding --simulate --verbose -t "$HOME" zsh starship git codex tmux
+stow --no-folding --simulate --verbose -t "$HOME" zsh starship git codex tmux drift
 
 # Add or update links
-stow --no-folding -t "$HOME" zsh starship git codex tmux
+stow --no-folding -t "$HOME" zsh starship git codex tmux drift
 
 # Remove links for one package
 stow --no-folding -D -t "$HOME" zsh
@@ -175,7 +229,7 @@ to their original paths. For example:
 
 ```sh
 cd ~/dotfiles
-stow --no-folding -D -t "$HOME" zsh starship git codex tmux
+stow --no-folding -D -t "$HOME" zsh starship git codex tmux drift
 cp -p ~/.local/state/dotfiles-backups/2026-12-18-1159/home-zshenv ~/.zshenv
 cp -p ~/.local/state/dotfiles-backups/2026-12-18-1159/zsh-zshenv ~/.config/zsh/.zshenv
 cp -p ~/.local/state/dotfiles-backups/2026-12-18-1159/zsh-zshrc ~/.config/zsh/.zshrc

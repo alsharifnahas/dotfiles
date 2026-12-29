@@ -1,0 +1,8 @@
+theme = "onedark"
+syntax = true
+intraline = true
+line-numbers = true
+wrap = true
+sidebar = "always"
+sidebar-width = 30
+sidebar-side = "left"
